@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="theme-red">
+<head>
+    <meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"> 
+    <title>Chatbot</title>
+    <link href="css/content.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+        $(function(){
+            var menuPosition = $('.chat-input').height();
+            $('.chat-content').css({ 'min-height': 'calc(100% - ' + menuPosition +'px'});
+
+            $(".chat-wrap .chat-input textarea").on('keyup keydown', function () {
+                var text = $(this).val();   
+                var lines = text.split(/\r|\r\n|\n/);
+                var count = lines.length;
+
+                var menuPosition = $('.chat-input').height();
+                $(this).height( 0 );
+                $(this).height( this.scrollHeight);
+
+                if(count > 1 && count < 4){
+                    $('.chat-content').css({ 
+                        'height': 'calc(100% - ' + (this.scrollHeight+42) + 'px)',
+                        'min-height': 'calc(100% - ' + (this.scrollHeight+42) + 'px)',
+                    });
+                }else if(count >= 4){
+                    $('.chat-content').css({ 
+                        'height': 'calc(100% - 130px)',
+                        'min-height': 'calc(100% - 130px)',
+                    });
+                }else{
+                    $('.chat-content').css({ 
+                        'height': 'calc(100% - ' + menuPosition +'px)',
+                        'min-height': 'calc(100% - ' + (this.scrollHeight+42) + 'px)',
+                    });
+                }
+            });
+            $('body').find( 'textarea' ).keyup();
+
+            $(".chat-wrap .chat-input textarea").focus(function(){
+                $(this).parent().addClass('focus')
+            }).blur(function(){
+                $(this).parent().removeClass('focus')
+            })
+
+            $('.gnb-wrap').on('click', function() {
+                $('.gnb-wrap').toggleClass('hide')
+            });
+
+            // 만족도조사
+            $('.answer-list').hide();
+            $('input[name=score]').change(function(){
+                var $this = $(this),
+                radioIndex = $this.parents().index();
+
+                $(".radio").each(function (content) {
+                    $(this).find("img").attr("src", $(this).find("img").attr("src").replace("_off","_on"));
+                    
+                    if (radioIndex != content) {
+                        $(this).find("img").attr("src", $(this).find("img").attr("src").replace("_on","_off"));
+                    }
+                });
+                $('.answer-list').show();
+
+                var scoreVal = $(this).next('label').children('img').attr('alt')
+                $('.satisfaction textarea').val(scoreVal);
+            });
+
+            // 설문 체크
+            var chk_arr = [];
+            $('.check input').on('click', function(){
+              var chk = $(this).next().text();
+              if($(this).is(':checked')) {
+                chk_arr.push(chk)
+              }else{
+                chk_arr.pop(chk)
+              }
+              $('.satisfaction textarea').val(chk_arr);
+
+              $('.satisfaction').on('change paste cut', 'textarea', function () {
+                    $(this).height(0).height(this.scrollHeight);
+                }).find('textarea').change();
+            });
+
+            $('.satisfaction').on( 'keyup', 'textarea', function (e){
+              $(this).css('height', '26px');
+              $(this).height(this.scrollHeight);
+            });
+            $('.satisfaction').find( 'textarea' ).keyup();
+
+            // 채팅종료
+            $('.chat-end').on('click', function(){
+              $('.pop-dim').show();
+              $('.pop').show();
+            });
+            $('.continue-chat').on('click', function(){
+              $('.pop-dim').hide();
+              $('.pop').hide();
+            });
+
+
+            var swiper = new Swiper(".list", {
+              navigation: {
+                nextEl: ".swiper-button-next",
+                prevEl: ".swiper-button-prev",
+              },
+            });
+        })
+    </script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+    <!-- Swiper -->
+
+    <script>
+
+    </script>
+</head>
+<body>    
+  <!-- chat-wrap S -->
+  <section class="chat-wrap">
+    <!-- header S -->
+    <header class="header">
+      <button type="button" class="back"><img src="images/icon_back.svg" alt="뒤로"></button>
+      <h1>청년면접수당 채팅상담입니다</h1>
+      <button type="button" class="chat-end">채팅종료</button>
+    </header>
+    <!--// header E -->
+    
+    <!-- chat-content S -->
+    <section class="chat-content">
+
+      <!-- chat-intro S -->
+      <div class="chat-chatbot">
+        <p class="chatbot-icon"><i>챗봇아이콘</i><span>KOLON MALL</span></p>
+        <!---- chatbot 말풍선 S --->
+        <div class="chat-chatbot-box"><i></i>
+          <span>
+            안녕하세요.<br>
+            늘 고객과 함께하는<br>
+            청년면접수당 채팅상담입니다.
+          </span>
+        </div>
+      </div>
+      <!-- chat-faq S -->
+      <div class="chat-faq-list">
+        <ul class="faq-list">
+          <li><button type="button">주문/취소</button></li>
+          <li><button type="button">배송</button></li>
+          <li><button type="button">교환/반품</button></li>
+          <li><button type="button">포인트/쿠폰</button></li>
+          <li><button type="button">관심/장바구니상품 문의</button></li>
+        </ul>
+      </div>
+      <!--// chat-faq E -->
+      
+      <!-- chat-new S -->
+      <div class="new-chat">
+        <div class="chat-faq-list">
+          <ul class="faq-list">
+            <li><button type="button">상담원 연결</button></li>
+            <li><button type="button">새로 문의하기</button></li>
+          </ul>
+        </div>
+        <span class="chat-time">오후 08:30</span>
+      </div>
+      <!--// chat-new E -->
+      <!--// chat-intro E -->
+
+      <!-- 일반챗 (이미지 + 내용 + 버튼 있을경우) S -->
+      <div class="chat-chatbot">
+        <p class="chatbot-icon"><i>챗봇아이콘</i><span>KOLON MALL</span></p>
+        <div class="chat-chatbot-box"><i>오후 08:29</i>
+          <span>
+            이미지 + 내용 + 버튼
+            <img src="https://prodigits.co.uk/thumbs/wallpapers/p2/misc/20/099cec8a12452861.jpg" alt="" class="mt-5">
+            <button>버튼</button>
+          </span>
+        </div>
+      </div>
+      <!--// 일반챗 (이미지 + 내용 + 버튼 있을경우) E -->
+      <!-- 일반챗 (이미지 + 내용 + 버튼 있을경우) S -->
+      <div class="chat-chatbot">
+        <p class="chatbot-icon"><i>챗봇아이콘</i><span>KOLON MALL</span></p>
+        <div class="chat-chatbot-box"><i>오후 08:29</i>
+          <span>
+            <span class="title mb-5">제목</span>
+            제목 + 이미지 + 내용
+            <img src="https://prodigits.co.uk/thumbs/wallpapers/p2/misc/20/099cec8a12452861.jpg" alt="" class="mt-5">
+          </span>
+        </div>
+      </div>
+      <!--// 일반챗 (이미지 + 내용 + 버튼 있을경우) E -->
+
+      <!-- 고객말풍선 -->
+      <div class="chat-custom-box"><i>오후 08:29</i>
+        <span>
+          <span class="title mb-5">제목</span>
+          제목 + 이미지 + 내용
+          <img src="https://prodigits.co.uk/thumbs/wallpapers/p2/misc/20/099cec8a12452861.jpg" alt="" class="mt-5">
+          <button>버튼</button>
+        </span>
+      </div> <!-- //고객말풍선-->
+
+      <!-- 일반챗 (버튼리스트) S -->
+      <div class="chat-custom-box"><i>오후 08:29</i><span>주문/취소</span></div> <!-- 고객말풍선-->
+      <div class="chat-chatbot">
+        <p class="chatbot-icon"><i>챗봇아이콘</i><span>KOLON MALL</span></p>
+        <!-- chatbot 말풍선 S -->
+        <div class="chat-chatbot-box"><span>[주문/취소]를 선택하셨습니다.<br>무엇을 도와드릴까요?</span></div>
+
+      </div>
+      <!-- chat-faq S -->
+      <div class="chat-faq-list">
+        <ul class="faq-list">
+          <li><button type="button">주문조회</button></li>
+          <li><button type="button">주문취소</button></li>
+        </ul>
+      </div>
+      <!--// chat-faq E -->
+      <!-- chat-new S -->
+      <div class="new-chat">
+        <div class="chat-faq-list">
+          <ul class="faq-list">
+            <li><button type="button">상담원 연결</button></li>
+            <li><button type="button">새로 문의하기</button></li>
+          </ul>
+        </div>
+        <span class="chat-time">오후 08:30</span>
+      </div>
+      <!--// chat-new E -->
+      <!-- 일반챗 (버튼리스트) E -->
+
+      <!-- 일반챗 (주문내역포함) S -->
+      <!-- <div class="chat-date">2023년 9월29일 금요일</div> -->
+      <div class="chat-custom-box"><i>오후 08:29</i><span>주문조회</span></div> <!-- 고객말풍선-->
+
+      <div class="chat-chatbot">
+        <p class="chatbot-icon"><i>챗봇아이콘</i><span>KOLON MALL</span></p>
+        <!-- chatbot 말풍선 S -->
+        <div class="chat-chatbot-box"><span>이동의 즐거움 고객님 ^-^<br>문의하실 상품을 선택해주세요.</span></div>
+        <!----// chatbot 말풍선 E --->
+      </div>
+      <!-- 주문 내역 S -->
+      <div class="history-list">
+        <div class="order-list">
+          <div class="swiper list">
+            <div class="swiper-wrapper">
+              <div class="swiper-slide">
+                <div class="title">
+                  <p>결제완료</p>
+                  <p class="date">2020.11.23</p>
+                </div>
+                <div class="item">
+                  <div class="img">
+                    <img src="https://images.kolonmall.com/Prod_Img/KS/2023/LM1/JKJDW23236CHA_LM1.jpg" alt="">
+                  </div>
+                  <div>
+                    <p class="brand">KOLON SPORT</p>
+                    <p class="product-name">[공효진 착장]여성 안타티카 롱다운  #안타티마 코쿤 여성 다운</p>
+                    <p class="order-num">주문번호 19053141791</p>
+                    <p class="order-detail">블랙 90</p>
+                    <p class="quantity">수량 1개</p>
+                    <p class="price">920,000원</p>
+                    <p class="discount-price">828,000원</p>
+                  </div>
+                </div>
+              </div>
+              <div class="swiper-slide">
+                <div class="title">
+                  <p>결제완료</p>
+                  <p class="date">2020.11.00</p>
+                </div>
+                <div class="item">
+                  <div class="img">
+                    <img src="https://images.kolonmall.com/Prod_Img/KS/2023/LM1/QEBDX23481BEI_LM1.jpg" alt="">
+                  </div>
+                  <div>
+                    <p class="brand">KOLON SPORT</p>
+                    <p class="product-name">남녀공용 데일리 토트백</p>
+                    <p class="order-detail">주문번호 19053141791<br>블랙 90</p>
+                    <p class="quantity">수량 1개</p>
+                    <p class="price">78,000원</p>
+                    <p class="discount-price">78,000원</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="swiper-button-next"></div>
+          <div class="swiper-button-prev"></div>
+        </div>
+        <button>선택</button>
+      </div>
+      <!-- 주문 내역 E -->
+      <div class="chat-chatbot-box"><span>3개월 보다 이전의 내역을 확인하시려면 상담원 연결을 선택해주세요.</span></div>
+
+      <!-- chat-new S -->
+      <div class="new-chat">
+        <div class="chat-faq-list">
+          <ul class="faq-list">
+            <li><button type="button">상담원 연결</button></li>
+          </ul>
+        </div>
+        <span class="chat-time">오후 08:30</span>
+      </div>
+      <!--// chat-new E -->
+      <!--// 일반챗 (주문내역포함) E -->
+
+      <!-- 일반챗 (말풍선 버튼) S -->
+      <div class="chat-chatbot">
+        <p class="chatbot-icon"><i>챗봇아이콘</i><span>KOLON MALL</span></p>
+        <div class="chat-chatbot-box">
+          <span>
+            선택하신 상품은 현재 <strong>결제 완료</strong>입니다.<br><br>
+            자세한 내용은 주문상세를 확인해주세요.<br>
+            추가 문의사항은 상담원 연결을 선택해주세요.
+            <button>주문상세보기</button>
+          </span>
+        </div>      
+      </div>
+      <div class="new-chat">
+        <div class="chat-faq-list">
+          <ul class="faq-list">
+            <li><button type="button">상담원 연결</button></li>
+            <li><button type="button">새로 문의하기</button></li>
+          </ul>
+        </div>
+        <span class="chat-time">오후 08:30</span>
+      </div>
+      <!--// 일반챗 (말풍선 버튼) E -->
+
+      <!-- 상담원연결 S -->
+      <div class="chat-custom-box"><i>오후 08:29</i><span>상담원 연결</span></div>
+      <p class="chat-noti">상담원 연결 중입니다. 잠시만 기다려주세요.<br><br>
+        채팅을 종료하고 싶으시면<br>우측 상단의[나가기]버튼을 눌러주세요.</p>
+      <!-- 상담원연결 E -->
+
+      <!-- 일반챗 (말풍선만 있을경우) S -->
+      <!-- chatbot 말풍선 -->
+      <div class="chat-chatbot">
+        <p class="chatbot-icon"><i>챗봇아이콘</i><span>KOLON MALL</span></p>
+        <div class="chat-chatbot-box"><i>오후 08:29</i><span>안녕하세요. 상담원 홍길동입니다.<br>무엇을 도와드일까요?</span></div>
+      </div>
+      <!-- 고객말풍선-->
+      <div class="chat-custom-box"><i>오후 08:29</i><span>배송이 언제되는지 좀 알려주세요.</span></div>
+      <!-- chatbot 말풍선 -->
+      <div class="chat-chatbot">
+        <p class="chatbot-icon"><i>챗봇아이콘</i><span>KOLON MALL</span></p>
+        <div class="chat-chatbot-box"><i>오후 08:29</i><span>상담원 홍길동입니다.<br>좋은하루되세요~</span></div>      
+      </div>
+      <!--// 일반챗 (말풍선만 있을경우) E -->
+              
+      <!-- 로딩메시지 -->
+      <div class="loading">
+        <span class="loader"></span>            
+        <p>GPT가 답변을 준비중입니다. 잠시만 기다려주세요</p>
+      </div>
+      <!-- //로딩메시지 -->
+
+      <p class="chat-noti">상담이 종료되었습니다.(상담원 종료)</p>
+      <p class="chat-noti">상담이 종료되었습니다.(고객 종료)</p>
+
+    </section>
+    <!--// chat-content E -->
+
+    <!-- footer S -->        
+    <footer class="chat-input">
+      <div>
+        <div class="input-cont">
+          <textarea placeholder="메시지를 입력 하세요"></textarea>
+          <!-- <input type="text" value="" placeholder="메시지를 입력 하세요"> -->
+          <div class="filebox">
+            <label for="file">보내기</label> 
+            <input type="file" id="file">
+          </div>
+          <button type="button" class="chat-send"><span>보내기</span></button>
+        </div>
+      </div>
+
+      <!-- 바로가기 메뉴 S -->      
+      <div class="gnb-wrap" style="display: none">
+          <button class="mo-gnb-btn"></button>     
+          <!-- <ul class="gnb-menu">
+              <li>
+                  <a href=""><i><img src="images/icon-gnb-home.png"></i><span>홈페이지</p></a>
+              </li>
+              <li>
+                  <a href=""><i><img src="images/icon-gnb-delevery.png"></i><span>배송</p></a>
+              </li>
+              <li>
+                  <a href=""><i><img src="images/icon-gnb-order.png"></i><span>주문</p></a>
+              </li>
+              <li>
+                  <a href=""><i><img src="images/icon-gnb-click.png"></i><span>제안/오류</p></a>
+              </li>
+              <li>
+                  <a href=""><i><img src="images/icon-gnb-faq.png"></i><span>FAQ</p></a>
+              </li>
+              <li>
+                  <a href=""><i><img src="images/icon-gnb-get.png"></i><span>불량/미수령</p></a>
+              </li>
+          </ul> -->
+      </div>
+      <!--// 바로가기 메뉴 E -->
+    </footer>
+    <!--// footer E -->
+
+    <!-- 만족도 설문 -->
+    <div class="pop-dim"></div>
+    <div class="satisfaction" style="display: none;">
+        <p>상담에 대한 만족도를 선택해 주세요.</p>
+        <p>상담품질을 개선하는데 중요한 자료로 활용하겠습니다. ^^</p>
+        <div class="icon-wrap">
+          <div class="radio">
+            <input type="radio" name="score" id="score5">
+            <label for="score5">
+              <img src="images/score5_off.png" alt="매우만족">
+                매우만족
+            </label>
+          </div>
+          <div class="radio">
+            <input type="radio" name="score" id="score4">
+            <label for="score4">
+              <img src="images/score4_off.png" alt="만족">
+              만족
+            </label>
+          </div>
+          <div class="radio">
+            <input type="radio" name="score" id="score3">
+            <label for="score3">
+              <img src="images/score3_off.png" alt="보통">
+                보통
+            </label>
+          </div>
+          <div class="radio">
+            <input type="radio" name="score" id="score2">
+            <label for="score2">
+              <img src="images/score2_off.png" alt="불만족">
+              불만족
+            </label>
+          </div>
+          <div class="radio">
+            <input type="radio" name="score" id="score1">
+            <label for="score1">
+              <img src="images/score1_off.png" alt="매우불만족">
+              매우불만족
+            </label>
+          </div>
+        </div>
+        
+        <div class="answer-list">
+          <p>어떤 점이 만족스러우셨나요?</p>
+          <div class="check">
+            <input type="checkbox" id="check1">
+            <label for="check1">명확한 정보의 안내</label>
+          </div>
+          <div class="check">
+            <input type="checkbox" id="check2">
+            <label for="check2">질문에 대한 정확한 안내</label>
+          </div>
+          <div class="check">
+            <input type="checkbox" id="check3">
+            <label for="check3">어려운 질문에 도움</label>
+          </div>
+          <div class="check">
+            <input type="checkbox" id="check4">
+            <label for="check4">친절한 안내</label>
+          </div>
+        </div>
+
+        <div class="satisfaction-input">
+          <div class="input-cont">
+            <textarea></textarea>
+            <button type="button" class="chat-send"><span>보내기</span></button>
+          </div>
+        </div>  
+    </div>
+    <!-- //만족도 설문 -->
+
+    <!-- 팝업 변경시:버튼 하나일때 모양 맞춰서 hide / text에 내용변경 -->
+    <div class="pop">
+      <!-- 내용 -->
+      <p class="text">
+        상담을 종료하시면<br>
+        더이상 상담을 진행하실 수 없어요.<br>
+        상담을 종료하시겠습니까?
+      </p>
+      <div class="btn-wrap">
+        <!-- 라인버튼 -->
+        <button class="btn-line continue-chat">계속할게요</button>
+        <!-- 색상버튼 -->
+        <button class="end-chat">종료할게요</button>
+      </div>
+    </div>
+    <!-- //팝업 -->
+
+</section>
+<!--// chat-wrap E -->
+
+  <style>
+  @keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .loading-wrap {
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+    position: fixed;
+    left: 0; top: 0;
+    z-index: 999;
+    display: none;
+  }
+  .loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 5px solid #000;
+    border-top: 5px solid transparent;
+    border-radius: 50%;
+    animation: rotate 1s linear infinite;
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%,-50%);
+
+  }
+  </style>
+  <div class="loading-wrap">
+    <div class="loading-spinner"></div>
+  </div>
+</body>
+</html>

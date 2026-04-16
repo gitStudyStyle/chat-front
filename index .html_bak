@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="theme-blue">
+<head>
+    <meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"> 
+    <title id="favicon-title"></title>
+    <link href="css/content.css" rel="stylesheet">
+    <script src="/assets/js/jquery.min.js" type="text/javascript"></script>
+    <script src="/assets/js/jquery.cookie.js" type="text/javascript"></script>
+    <script src="/assets/js/socket.io.min.js" text="text/script"></script>
+    <script src="/assets/js/axios.min.js" text="text/script"></script>
+    <script src="/assets/js/lodash.js" text="text/script"></script>
+    <script src="/socket.js" type="text/javascript"></script>
+    <script src="/common/util.js" type="text/javascript"></script>
+    <script src="/common/makeDom.js" type="text/javascript"></script>
+    <script src="/assets/js/paho-mqtt.js"></script>
+    <script src="/common/mqtt.js"></script>
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.2/mqttws31.min.js"></script> -->
+    <!-- <script src="/assets/js//mqttws31-min.js"></script> -->
+    <script src="/index.js" type="text/javascript"></script>
+    <script src="/assets/js/jquery-3.7.1.min.js" crossorigin="anonymous"></script>
+
+    <script>
+        $(function(){
+            var menuPosition = $('.chat-input').height();
+            $('.chat-content').css({ 'min-height': 'calc(100% - ' + menuPosition +'px'});
+
+            $(".chat-wrap .chat-input textarea").on('keyup keydown', function () {
+                var text = $(this).val();   
+                var lines = text.split(/\r|\r\n|\n/);
+                var count = lines.length;
+
+                var menuPosition = $('.chat-input').height();
+                $(this).height( 0 );
+                $(this).height( this.scrollHeight );
+
+                if(count > 1 && count < 4){
+                    $('.chat-content').css({ 
+                        'height': 'calc(100% - ' + (this.scrollHeight+42) + 'px)',
+                        'min-height': 'calc(100% - ' + (this.scrollHeight+42) + 'px)',
+                    });
+                }else if(count >= 4){
+                    $('.chat-content').css({ 
+                        'height': 'calc(100% - 130px)',
+                        'min-height': 'calc(100% - 130px)',
+                    });
+                }else{
+                    $('.chat-content').css({   
+                        'height': 'calc(100% - ' + menuPosition +'px)',
+                        'min-height': 'calc(100% - ' + (this.scrollHeight+42) + 'px)',
+                    });
+                }
+            });
+            $('body').find( 'textarea' ).keyup();
+
+            $(".chat-wrap .chat-input textarea").focus(function(){
+                $(this).parent().addClass('focus')
+            }).blur(function(){
+                $(this).parent().removeClass('focus')
+            })
+
+            
+            $('.answer-list').hide();
+            $('input[name=score]').change(function(){
+                var $this = $(this),
+                radioIndex = $this.parents().index();
+
+                $(".radio").each(function (content) {
+                    $(this).find("img").attr("src", $(this).find("img").attr("src").replace("_off","_on"));
+                    
+                    if (radioIndex != content) {
+                        $(this).find("img").attr("src", $(this).find("img").attr("src").replace("_on","_off"));
+                    }
+                });
+                $('.answer-list').show();
+            });
+        })
+    </script>
+</head>
+<body>    
+<!-- chat-wrap S -->
+<section class="chat-wrap">
+    <!-- header S -->
+    <header class="header">
+        <!-- <h1><span>Wisely</span><strong>AI채팅</strong></h1> -->
+        <!-- <button type="button">닫기버튼</button> -->
+    </header>
+    <!--// header E -->
+    
+    <!-- chat-content S -->
+    <section class="chat-content">
+        <!-- chat-intro S -->
+        <!-- <div class="chat-intro">
+            <h2>wisely logo</h2>
+            <p>저는 고객님의 와이즐리 AI예요.</p>
+            <p>와이즐리에 대해 궁금한 점을 물어보시면<br>제가 친절하게 도와드리겠습니다.</p>
+        </div> -->
+        <!--// chat-intro E -->
+
+        <!-- chat-faq S (아이콘스타일) -->
+        <!-- <div class="chat-faq-icon">
+            <strong>고객들께서 가장많이 물어보셨어요</strong>
+            <ul class="faq-list-icon">
+                <li><button type="button"><i><img src="assets/images/icon-faq-date-red.png"></i><span>지점별 휴무</span></button></li>
+                <li><button type="button"><i><img src="assets/images/icon-faq-point-red.png"></i><span>포인트조회</span></button></li>
+                <li><button type="button"><i><img src="assets/images/icon-faq-refund-red.png"></i><span>반품/취소/교환</span></button></li>
+                <li><button type="button"><i><img src="assets/images/icon-faq-event-red.png"></i><span>이벤트&혜택</span></button></li>
+            </ul>
+        </div> -->
+
+        <!-- <ul class="hashtag-list">
+            <li><button type="button">#영업일검색</button></li>
+            <li><button type="button">#상품배송진행상황 조회</button></li>
+            <li><button type="button">#이벤트</button></li>
+            <li><button type="button">#환불금액수령방법</button></li>
+            <li><button type="button">#배송문의 관련 고객센터</button></li>
+        </ul> -->
+        
+        <!--// chat-faq E -->
+        <!-- chat-faq S (리스트 스타일) -->
+
+        <!-- <div class="chat-faq-list">
+            <strong>고객들께서 가장많이 물어보셨어요</strong>
+            <ul class="faq-list">
+                <li><button type="button"><span>배송은 어떻게 조회해야하나요?</span></button></li>
+                <li><button type="button"><span>유효기간을 얼마나 남았는지 알고싶어요.</span></button></li>
+                <li><button type="button"><span>상품이 있는 지점을 찾고싶어요.</span></button></li>
+                <li><button type="button"><span>1:1 질문에대한 답변을 메일과 문자로 
+                    받고싶은데 설정을 어디서 해야하나요? </span></button></li>
+            </ul>
+        </div> -->
+
+        <!-- <ul class="hashtag-list">
+            <li><button type="button">#영업일검색</button></li>
+            <li><button type="button">#상품배송진행상황 조회</button></li>
+            <li><button type="button">#이벤트</button></li>
+            <li><button type="button">#환불금액수령방법</button></li>
+            <li><button type="button">#배송문의 관련 고객센터</button></li>
+        </ul> -->
+        <!--// chat-faq E -->
+
+        <!--- 일반챗 (상세내용이 있을경우) S --->
+        <!-- <div class="chat-date">2023년 9월29일 금요일</div>
+        <div class="chat-custom-box"><i>오후 08:29</i><span>반품 접수하고 싶어요</span></div>  -->
+
+        <!-- <div class="chat-chatbot">
+            <p class="chatbot-icon"><i>챗봇아이콘</i><span>와이즐리</span></p>
+            <div class="chat-botdata">
+                <strong class="botdata-title"><span>네, 최근 4개의 주문건은 아래와 같아요.<br>어떤 주문 건 반품을 희망하시나요?</span></strong>
+                <div class="botdata-text"><span>내용입력내용입력내용입력내용입력내용입력내용입력내용입력</span></div>
+                <ul class="botdata-list">
+                    <li>
+                        <a href="">
+                            <span>주문1</span>
+                            <span>간편한 텃밭 화분키우기</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="">
+                            <span>주문2</span>
+                            <span>피로에 좋은 영양제 그리나라</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="">
+                            <span>주문3</span>
+                            <span>유기농 상추 씨앗</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="">
+                            <span>주문4</span>
+                            <span>네오셀 알카라인 건전지 AA</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="">
+                            <span>주문5</span>
+                            <span>계량컵 뚜껑 잡곡용기 1.2L</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <span class="chat-time">오후 08:30</span>
+        </div> -->
+        <!---// 일반챗 (상세내용이 있을경우) E --->
+
+        <!--- 일반챗 (말풍선만 있을경우) S --->
+        <!-- <div class="chat-date">2023년 9월29일 금요일</div>
+        <div class="chat-custom-box"><i>오후 08:29</i><span>반품 접수하고 싶어요</span></div> -->
+
+        <!-- <div class="chat-chatbot">
+            <p class="chatbot-icon"><i>챗봇아이콘</i><span>와이즐리</span></p>
+            <div class="chat-chatbot-box"><i>오후 08:29</i><span>고객님 대답이 마음에 드시나요?</span></div>
+        </div> -->
+        <!---// 일반챗 (말풍선만 있을경우) E --->
+
+        <!-- 로딩메시지 -->
+        <!-- <div class="loading">
+            <span class="loader"></span>            
+            <p>GPT가 답변을 준비중입니다. 잠시만 기다려주세요</p>
+        </div> -->
+        <!-- //로딩메시지 -->
+    </section>
+    <!--// chat-content E -->
+
+    <!--- footer S --->        
+    <footer class="chat-input">
+        <div>
+            <div class="input-cont">
+                <!-- <input type="text" value="" placeholder="고객님 와이즐리에게 물어보세요"> -->
+                <!-- <div class="filebox">
+                    <label for="file">보내기</label> 
+                    <input type="file" id="file">
+                </div> -->
+                <textarea id="input-chat-text" disabled placeholder=""></textarea>
+                <button type="button" class="chat-send"><span>보내기</span></button>
+            </div>
+        </div>
+        <ul class="relation-list" style="display:none;">
+            <li><a href="">화분키우기</a></li>
+            <li><a href="">겨울에 잘 견디는 화분</a></li>
+            <li><a href="">작은 텃밭을 가꾸는 식물에 주는 영양제</a></li>
+        </ul>
+
+        <!---- 바로가기 메뉴 S --->      
+        <div class="gnb-wrap">
+            <button class="mo-gnb-btn"></button>     
+            <!-- <ul class="gnb-menu">
+                <li>
+                    <a href="javascript:sendChatbotMain()"><i><img src="assets/images/icon-gnb-home.png"></i><span>처음으로</span></p></a>
+                </li>
+                <li>
+                    <a href="javascript:operatorCall()"><i><img src="assets/images/icon-gnb-counsel.png"></i><span>상담사 연결하기</span></p></a>
+                </li>
+                <li>
+                    <a href="javascript:sendChatbotPrev()"><i><img src="assets/images/icon-gnb-prev.png"></i><span>이전으로</span></p></a>
+                </li>
+                <li>
+                    <a href=""><i><img src="assets/images/icon-gnb-counsel.png"></i><span>제안/오류</span></p></a>
+                </li>
+                <li>
+                    <a href=""><i><img src="assets/images/icon-gnb-counsel.png"></i><span>FAQ</span></p></a>
+                </li>
+                <li>
+                    <a href=""><i><img src="assets/images/icon-gnb-get.png"></i><span>불량/미수령</span></p></a>
+                </li>
+                <li>
+                    <a href=""><i><img src="assets/images/icon-gnb-get.png"></i><span>불량/미수령</p></a>
+                </li>
+            </ul> -->
+        </div>
+        <!----// 바로가기 메뉴 E --->
+    </footer>
+    <!---// footer E --->
+
+    <!-- 만족도 설문 -->
+    <!-- <div class="satisfaction" style="display: none;">
+        <p>상담에 대한 만족도를 선택해주세요.</p>
+        <p>상담품질을 개선하는데 중요한 자료로 활용하겠습니다.^^</p>
+        <div class="icon-wrap">
+            <div class="radio">
+                <input type="radio" name="score" id="score5">
+                <label for="score5">
+                    <img src="assets/images/score5_off.png" alt="매우만족">
+                    매우만족
+                </label>
+            </div>
+            <div class="radio">
+                <input type="radio" name="score" id="score4">
+                <label for="score4">
+                    <img src="assets/images/score4_off.png" alt="만족">
+                    만족
+                </label>
+            </div>
+            <div class="radio">
+                <input type="radio" name="score" id="score3">
+                <label for="score3">
+                    <img src="assets/images/score3_off.png" alt="보통">
+                    보통
+                </label>
+            </div>
+            <div class="radio">
+                <input type="radio" name="score" id="score2">
+                <label for="score2">
+                    <img src="assets/images/score2_off.png" alt="불만족">
+                    불만족
+                </label>
+            </div>
+            <div class="radio">
+                <input type="radio" name="score" id="score1">
+                <label for="score1">
+                    <img src="assets/images/score1_off.png" alt="매우불만족">
+                    매우불만족
+                </label>
+            </div>
+        </div>
+        <div class="answer-list">
+            <p>어떤 부분이 매우 만족스러우셨나요?(복수선택 가능)</p>
+            <div class="check">
+                <input type="checkbox" id="check1">
+                <label for="check1">명확한 정보의 안내</label>
+            </div>
+            <div class="check">
+                <input type="checkbox" id="check2">
+                <label for="check2">질문에 대한 정확한 안내</label>
+            </div>
+            <div class="check">
+                <input type="checkbox" id="check3">
+                <label for="check3">어려운 질문에 도움</label>
+            </div>
+            <div class="check">
+                <input type="checkbox" id="check4">
+                <label for="check4">친절한 안내</label>
+            </div>
+
+            <button class="submit">확인</button>
+        </div>
+        
+    </div> -->
+    <!-- //만족도 설문 -->
+
+</section>
+<!--// chat-wrap E -->
+</body>
+</html>
